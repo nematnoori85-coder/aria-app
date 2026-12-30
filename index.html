@@ -29,12 +29,12 @@ select,input{padding:7px;border-radius:6px;border:1px solid var(--b);font-size:1
 .tb.act{background:var(--p);color:#fff}
 .tc-box{display:none}
 .tc-box.act{display:block}
-.att-hdr{background:#dbeafe;color:#1e3a8a;padding:8px 12px;border-radius:8px;margin-bottom:8px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
-.cd{background:var(--c);padding:10px 4px;border-radius:10px;text-align:center}
-.cd .v{font-size:14px;font-weight:bold;color:var(--p);direction:ltr}
+.att-hdr{background:#dbeafe;color:#1e3a8a;padding:8px 12px;border-radius:8px;margin-bottom:8px;font-weight:bold;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.cd{background:var(--c);padding:8px 2px;border-radius:10px;text-align:center;font-size:11px}
+.cd .v{font-size:13px;font-weight:bold;color:var(--p);direction:ltr;margin:2px 0}
 .tbl-w{background:var(--c);border-radius:10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;min-width:780px}
+table{width:100%;border-collapse:collapse;min-width:840px}
 th{background:#e2e8f0;padding:8px 4px;font-size:11px;white-space:nowrap}
 td{padding:5px 3px;text-align:center;border-bottom:1px solid #e2e8f0;white-space:nowrap}
 tr.hol{background:var(--h)!important}
@@ -131,7 +131,7 @@ body.dark .modal-bd{color:#e2e8f0}
 </div>
 
 <div id="t-att" class="tc-box act">
-  <div class="att-hdr" style="flex-wrap:wrap;gap:6px">
+  <div class="att-hdr">
     <span id="attTitle">جدول تردد</span>
     <span id="attEmpLbl" style="font-size:12px">-</span>
   </div>
@@ -139,12 +139,13 @@ body.dark .modal-bd{color:#e2e8f0}
     <div class="cd"><div>خالص</div><div class="v" id="tNet">00:00</div><div id="dNet">0.00</div></div>
     <div class="cd"><div>موظفی</div><div class="v" id="tStd">00:00</div><div id="dStd">0.00</div></div>
     <div class="cd"><div>اضافه‌کاری</div><div class="v" id="tOt" style="color:#15803d">00:00</div><div id="dOt" style="color:#15803d">0.00</div></div>
+    <div class="cd"><div>شب‌کاری</div><div class="v" id="tNight" style="color:#7c3aed">00:00</div><div id="dNight" style="color:#7c3aed">0.00</div></div>
     <div class="cd"><div>کسری کار</div><div class="v" id="tDef" style="color:#b91c1c">00:00</div><div id="dDef" style="color:#b91c1c">0.00</div></div>
   </div>
   <div class="tbl-w">
     <table>
       <thead>
-        <tr><th>ردیف</th><th>میلادی</th><th>شمسی</th><th>روز</th><th>تعطیل</th><th>ورود ۱</th><th>خروج ۱</th><th>ورود ۲</th><th>خروج ۲</th><th>مرخصی ساعتی</th><th>مرخصی روزانه</th><th>خالص</th><th>استاندارد</th><th>اضافه/کسری</th></tr>
+        <tr><th>ردیف</th><th>میلادی</th><th>شمسی</th><th>روز</th><th>تعطیل</th><th>ورود ۱</th><th>خروج ۱</th><th>ورود ۲</th><th>خروج ۲</th><th>مرخصی ساعتی</th><th>مرخصی روزانه</th><th>خالص</th><th>شب‌کاری</th><th>استاندارد</th><th>اضافه/کسری</th></tr>
       </thead>
       <tbody id="tBody"></tbody>
     </table>
@@ -162,14 +163,16 @@ body.dark .modal-bd{color:#e2e8f0}
     <div class="slip-grid2">
       <table class="slip-tbl">
         <tr><td class="lbl">تعداد روزهای تقویمی ماه</td><td class="val" id="spDays">30</td></tr>
-        <tr><td class="lbl">نرخ ضریب اضافه‌کاری</td><td class="val" id="spOtC">1.4</td></tr>
+        <tr><td class="lbl">نرخ ضریب اضافه‌کاری / شب‌کاری</td><td class="val" id="spOtC">1.4 / 0.35</td></tr>
         <tr><td class="lbl">ساعت کارکرد خالص ثبت‌شده (ساعت)</td><td class="val" id="spNetH">0.00</td></tr>
         <tr><td class="lbl">ساعت اضافه‌کاری مبنای پرداخت</td><td class="val" id="spOtPayH">0.00</td></tr>
+        <tr><td class="lbl">ساعت شب‌کاری (۲۲:۰۰ تا ۰۶:۰۰)</td><td class="val" id="spNightH">0.00</td></tr>
         <tr><td class="lbl">تعداد رفت و برگشت ایاب و ذهاب</td><td class="val" id="spCmtCnt">0</td></tr>
       </table>
       <table class="slip-tbl">
         <tr><td class="lbl">دستمزد روزانه (تومان)</td><td class="val" id="spDailyW">0</td></tr>
         <tr><td class="lbl">نرخ هر ساعت اضافه‌کاری (تومان)</td><td class="val" id="spOtRate">0</td></tr>
+        <tr><td class="lbl">نرخ هر ساعت فوق‌العاده شب‌کاری (تومان)</td><td class="val" id="spNightRate">0</td></tr>
         <tr><td class="lbl">ساعت اضافه‌کاری واقعی</td><td class="val" id="spOtRealH">0.00</td></tr>
         <tr><td class="lbl">ساعت جمعه‌کاری و تعطیل‌کاری</td><td class="val" id="spHolH">0.00</td></tr>
         <tr><td class="lbl">مجموع مرخصی (ساعتی + روزانه)</td><td class="val" id="spLevH">0.00</td></tr>
@@ -187,9 +190,10 @@ body.dark .modal-bd{color:#e2e8f0}
           <tr><td>5</td><td class="lbl">حق تأهل (عائله‌مندی)</td><td class="val" id="sMar">0</td></tr>
           <tr><td>6</td><td class="lbl">پایه سنواتی</td><td class="val" id="sSen">0</td></tr>
           <tr><td>7</td><td class="lbl">مبلغ اضافه‌کاری و جمعه‌کاری</td><td class="val" id="sOt">0</td></tr>
-          <tr><td>8</td><td class="lbl">سایر مزایا (پاداش / مزایای انگیزشی)</td><td class="val" id="sOth">0</td></tr>
-          <tr><td>9</td><td class="lbl">هزینه ایاب و ذهاب</td><td class="val" id="sCmt">0</td></tr>
-          <tr><td>10</td><td class="lbl">مانده بستانکاری از ماه قبل</td><td class="val" id="sPrv">0</td></tr>
+          <tr><td>8</td><td class="lbl">فوق‌العاده شب‌کاری (۲۲:۰۰ تا ۰۶:۰۰)</td><td class="val" id="sNight">0</td></tr>
+          <tr><td>9</td><td class="lbl">سایر مزایا (پاداش / مزایای انگیزشی)</td><td class="val" id="sOth">0</td></tr>
+          <tr><td>10</td><td class="lbl">هزینه ایاب و ذهاب</td><td class="val" id="sCmt">0</td></tr>
+          <tr><td>11</td><td class="lbl">مانده بستانکاری از ماه قبل</td><td class="val" id="sPrv">0</td></tr>
           <tr class="slip-tot-row"><td colspan="2">جمع کل حقوق و مزایا (ناخالص)</td><td class="val" id="sGross">0</td></tr>
         </tbody>
       </table>
@@ -206,6 +210,7 @@ body.dark .modal-bd{color:#e2e8f0}
           <tr><td>8</td><td class="lbl">-</td><td class="val">-</td></tr>
           <tr><td>9</td><td class="lbl">-</td><td class="val">-</td></tr>
           <tr><td>10</td><td class="lbl">-</td><td class="val">-</td></tr>
+          <tr><td>11</td><td class="lbl">-</td><td class="val">-</td></tr>
           <tr class="slip-tot-row"><td colspan="2">جمع کل کسورات ماهانه</td><td class="val" id="sDedTot">0</td></tr>
         </tbody>
       </table>
@@ -218,14 +223,13 @@ body.dark .modal-bd{color:#e2e8f0}
   <div class="pnl">
     <h3 id="dshTitle">داشبورد مدیریتی کل پرسنل (تومان)</h3>
     <div class="tbl-w">
-      <table style="min-width:520px">
-        <thead><tr><th>نام</th><th>کد</th><th>خالص</th><th>اضافه/کسری</th><th>خالص حقوق (تومان)</th><th>عملیات</th></tr></thead>
+      <table style="min-width:560px">
+        <thead><tr><th>نام</th><th>کد</th><th>خالص</th><th>شب‌کاری</th><th>اضافه/کسری</th><th>خالص حقوق (تومان)</th><th>عملیات</th></tr></thead>
         <tbody id="dBody"></tbody>
       </table>
     </div>
   </div>
 </div>
-
 <div id="t-set" class="tc-box">
   <div class="pnl">
     <h3>
@@ -238,6 +242,7 @@ body.dark .modal-bd{color:#e2e8f0}
       <div class="form-group"><label>ساعت موظفی پنج‌شنبه</label><input type="text" id="pStdT" value="04:00"></div>
       <div class="form-group"><label>مبنای ساعات موظفی ماهانه (مخرج کسر)</label><input type="number" id="pDiv" value="220"></div>
       <div class="form-group"><label>ضریب نرخ اضافه‌کاری و جمعه‌کاری</label><input type="number" step="0.1" id="pOtC" value="1.4"></div>
+      <div class="form-group"><label>ضریب فوق‌العاده شب‌کاری (۲۲ تا ۰۶ - قانون کار 0.35)</label><input type="number" step="0.01" id="pNightC" value="0.35"></div>
       <div class="form-group"><label>حقوق پایه ماهانه (مبنای ۳۰ روز - وزارت کار ۱۴۰۵)</label><input type="number" id="pBas" value="16625550"></div>
       <div class="form-group"><label>بن کارگری (تومان)</label><input type="number" id="pBon" value="2200000"></div>
       <div class="form-group"><label>حق مسکن (تومان)</label><input type="number" id="pHou" value="3000000"></div>
@@ -247,7 +252,7 @@ body.dark .modal-bd{color:#e2e8f0}
       <div class="form-group"><label>پایه سنوات ماهانه (تومان)</label><input type="number" id="pSen" value="500000"></div>
       <div class="form-group"><label>نرخ واحد هزینه ایاب و ذهاب (تومان)</label><input type="number" id="pCmt" value="0"></div>
       <div class="form-group"><label>نرخ بیمه سهم کارمند (درصد)</label><input type="number" step="0.1" id="pIns" value="7.0"></div>
-      <div class="form-group"><label>شمول بیمه روی اضافه‌کاری</label><select id="pInsOt"><option value="no" selected>خیر</option><option value="yes">بلی</option></select></div>
+      <div class="form-group"><label>شمول بیمه روی اضافه‌کاری و شب‌کاری</label><select id="pInsOt"><option value="no" selected>خیر</option><option value="yes">بلی</option></select></div>
     </div>
   </div>
   <div class="pnl">
@@ -269,20 +274,20 @@ body.dark .modal-bd{color:#e2e8f0}
     </div>
   </div>
 </div>
+
 <div class="modal-bg" id="aboutModal">
   <div class="modal-box">
     <div class="modal-hd">ℹ️ درباره نرم‌افزار</div>
     <div class="modal-bd">
       <div style="font-size:15px;font-weight:bold;color:#1e3a8a;margin-bottom:6px">حسابداری آریا — سامانه جامع تردد و حقوق</div>
       <div>طراحی و ساخت برنامه: <strong style="direction:ltr;display:inline-block;color:#15803d">nemat noori</strong></div>
-      <div>نسخه برنامه: <strong>2.6.0 iOS Edition (۱۴۰۵)</strong></div>
+      <div>نسخه برنامه: <strong>2.7.0 Night Shift Edition (۱۴۰۵)</strong></div>
     </div>
     <div class="modal-ft">
       <button class="bs" style="background:var(--p);padding:8px 24px;font-size:13px" id="closeAboutBtn">بستن</button>
     </div>
   </div>
 </div>
-
 <div class="acts">
   <button class="btn" style="background:#7c3aed" id="bSaveHtml" title="ذخیره کل برنامه همراه با اطلاعات فعلی در یک فایل HTML جدید">💾 ذخیره فایل</button>
   <button class="btn" style="background:#2563eb" id="bBkp">📋 بکاپ</button>
@@ -309,7 +314,7 @@ const Y_INFO={
   1409:{leap:false,g:"2030-03-21",s:4},1410:{leap:false,g:"2031-03-21",s:5}
 };
 const MIN_WAGE_1405={
-  stdD:"08:00",stdT:"04:00",div:220,otC:1.4,
+  stdD:"08:00",stdT:"04:00",div:220,otC:1.4,nightC:0.35,
   bas:16625550,bon:2200000,hou:3000000,chlCnt:0,chl:55418.5,mar:0,sen:500000,
   cmt:0,ins:7.0,insOt:"no"
 };
@@ -332,6 +337,16 @@ const toEn=s=>String(s||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf
 const t2m=t=>{if(!t||!t.includes(":"))return 0;const p=t.split(":");return Number(at(p,0))*60+Number(at(p,1))};
 const m2t=(m,s)=>{const a=Math.abs(m);return(m<0?"-":(s&&m>0?"+":""))+String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0")};
 const getCo=()=>localStorage.getItem("pt_co_name")||"شرکت پویا تکس";
+
+function calcShiftInfo(iStr,oStr){
+  if(!iStr||!oStr||!iStr.includes(":")||!oStr.includes(":"))return{work:0,night:0};
+  let s=t2m(iStr),e=t2m(oStr);
+  if(e===s)return{work:0,night:0};
+  if(e<s)e+=1440;
+  const ov=(a,b)=>Math.max(0,Math.min(e,b)-Math.max(s,a));
+  const night=ov(0,360)+ov(1320,1800)+ov(2760,2880);
+  return{work:e-s,night};
+}
 function getMInfo(y,m){
   const yi=Y_INFO[y]||Y_INFO[1405],days=m<=6?31:(m<=11?30:(yi.leap?30:29));
   let offset=0;for(let k=1;k<m;k++)offset+=(k<=6?31:(k<=11?30:29));
@@ -359,77 +374,56 @@ function fillMonthDropdowns(y){
   ms.innerHTML="";sms.innerHTML="";
   for(let m=1;m<=12;m++){
     const inf=getMInfo(y,m);
-    const txt=`تردد ${inf.n} ${y} (${inf.d} روز)`;
-    ms.add(new Option(txt,m));
+    ms.add(new Option(`تردد ${inf.n} ${y} (${inf.d} روز)`,m));
     sms.add(new Option(`${inf.n} ${y}`,m));
   }
   ms.value=curM;sms.value=curM;
 }
 function getEmpSet(empId){
-  const k=`pt_set_${empId}`;
-  const saved=JSON.parse(localStorage.getItem(k)||"null");
-  if(saved)return Object.assign({},MIN_WAGE_1405,saved);
-  return Object.assign({},MIN_WAGE_1405);
+  const saved=JSON.parse(localStorage.getItem(`pt_set_${empId}`)||"null");
+  return saved?Object.assign({},MIN_WAGE_1405,saved):Object.assign({},MIN_WAGE_1405);
 }
 function saveEmpSet(empId,obj){
-  const cur=getEmpSet(empId);
-  const updated=Object.assign(cur,obj);
+  const updated=Object.assign(getEmpSet(empId),obj);
   localStorage.setItem(`pt_set_${empId}`,JSON.stringify(updated));
 }
 function saveSetFromUI(){
   const empId=$("empSel").value;
-  const coName=$("pCoName").value||"شرکت پویا تکس";
-  localStorage.setItem("pt_co_name",coName);
+  localStorage.setItem("pt_co_name",$("pCoName").value||"شرکت پویا تکس");
   saveEmpSet(empId,{
     stdD:$("pStdD").value||"08:00",stdT:$("pStdT").value||"04:00",
-    div:+$("pDiv").value||220,otC:+$("pOtC").value||1.4,
+    div:+$("pDiv").value||220,otC:+$("pOtC").value||1.4,nightC:+$("pNightC").value||0.35,
     bas:+$("pBas").value||0,bon:+$("pBon").value||0,hou:+$("pHou").value||0,
     chlCnt:+$("pChlCnt").value||0,chl:+$("pChl").value||0,
     mar:+$("pMar").value||0,sen:+$("pSen").value||0,cmt:+$("pCmt").value||0,
     ins:+$("pIns").value||7,insOt:$("pInsOt").value||"no"
   });
-  updateTitles();
-  calcAll();
+  updateTitles();calcAll();
 }
 function getEmpMV(empId,y,m){
   const k=`pt_mv_${empId}_${y}`;
   let data=JSON.parse(localStorage.getItem(k)||"null");
-  if(!data){
-    data={};
-    for(let i=1;i<=12;i++)data[i]={adv:0,oth:0,cmt:0,prv:0,tax:0,lon:0};
-    localStorage.setItem(k,JSON.stringify(data));
-  }
+  if(!data){data={};for(let i=1;i<=12;i++)data[i]={adv:0,oth:0,cmt:0,prv:0,tax:0,lon:0};localStorage.setItem(k,JSON.stringify(data));}
   return data[m]||{adv:0,oth:0,cmt:0,prv:0,tax:0,lon:0};
 }
 function saveEmpMV(empId,y,m,obj){
-  const k=`pt_mv_${empId}_${y}`;
-  const all=JSON.parse(localStorage.getItem(k)||"{}");
+  const k=`pt_mv_${empId}_${y}`,all=JSON.parse(localStorage.getItem(k)||"{}");
   if(!all[m])all[m]=getEmpMV(empId,y,m);
-  Object.assign(all[m],obj);
-  localStorage.setItem(k,JSON.stringify(all));
+  Object.assign(all[m],obj);localStorage.setItem(k,JSON.stringify(all));
 }
 function getAtt(empId,y,m){return JSON.parse(localStorage.getItem(`pt_att_${empId}_${y}_${m}`)||"{}");}
 function saveAtt(empId,y,m,data){localStorage.setItem(`pt_att_${empId}_${y}_${m}`,JSON.stringify(data));}
 function renderEmpSelect(){
-  const sel=$("empSel");
-  const cur=sel.value;
-  sel.innerHTML="";
-  if(!E.length){
-    E=[{id:"e"+Date.now(),n:"پرسنل پیش‌فرض",c:"۱"}];
-    localStorage.setItem("pt_e",JSON.stringify(E));
-  }
+  const sel=$("empSel"),cur=sel.value;sel.innerHTML="";
+  if(!E.length){E=[{id:"e"+Date.now(),n:"پرسنل پیش‌فرض",c:"۱"}];localStorage.setItem("pt_e",JSON.stringify(E));}
   E.forEach(emp=>sel.add(new Option(`${emp.n} (کد: ${emp.c})`,emp.id)));
-  if(E.some(x=>String(x.id)===String(cur)))sel.value=cur;
-  else sel.value=E[0].id;
+  sel.value=E.some(x=>String(x.id)===String(cur))?cur:E[0].id;
 }
 function updateTitles(){
-  const y=+$("yrSel").value,m=+$("monSel").value;
-  const co=getCo();
-  const inf=getMInfo(y,m);
+  const y=+$("yrSel").value,m=+$("monSel").value,co=getCo(),inf=getMInfo(y,m);
   const emp=E.find(x=>String(x.id)===String($("empSel").value))||E[0];
   $("mainTitle").textContent=`حسابداری آریا — سامانه جامع تردد و حقوق ${y}`;
-  $("editCoBtn").textContent=`🏢 ${co} ✎`;
-  $("pCoName").value=co;
+  $("editCoBtn").textContent=`🏢 ${co} ✎`;$("pCoName").value=co;
   $("attTitle").textContent=`جدول تردد ${inf.n} ${y} (${inf.d} روز)`;
   $("attEmpLbl").textContent=emp?`پرسنل: ${emp.n} (کد: ${emp.c})`:"-";
   $("dshTitle").textContent=`داشبورد مدیریتی کل پرسنل — ${inf.n} ${y} (${co})`;
@@ -439,18 +433,17 @@ function updateTitles(){
 function calcEmpMonth(empId,y,m){
   const inf=getMInfo(y,m),att=getAtt(empId,y,m),s=getEmpSet(empId),mv=getEmpMV(empId,y,m);
   const stdD=t2m(s.stdD),stdT=t2m(s.stdT);
-  let totNet=0,totStd=0,totHol=0,totLev=0,totDiff=0;
+  let totNet=0,totStd=0,totHol=0,totLev=0,totDiff=0,totNight=0;
   for(let d=1;d<=inf.d;d++){
     const sh=`${y}/${String(m).padStart(2,"0")}/${String(d).padStart(2,"0")}`;
     const wIdx=(inf.s+d-1)%7,isFri=(wIdx===5),isThu=(wIdx===4),r=att[d]||{};
     const isCalHol=(isFri||isOffHol(y,sh)),hol=(r.hol!==undefined)?r.hol:isCalHol;
-    let work=0;
-    if(r.i1&&r.o1&&t2m(r.o1)>t2m(r.i1))work+=(t2m(r.o1)-t2m(r.i1));
-    if(r.i2&&r.o2&&t2m(r.o2)>t2m(r.i2))work+=(t2m(r.o2)-t2m(r.i2));
+    const sh1=calcShiftInfo(r.i1,r.o1),sh2=calcShiftInfo(r.i2,r.o2);
+    const work=sh1.work+sh2.work,night=sh1.night+sh2.night;
     const hLev=t2m(r.hl),dLev=r.dl?(hol?0:(isThu?stdT:stdD)):0;
     const dayNet=work+hLev+dLev,dayStd=hol?0:(isThu?stdT:stdD);
     const hasLog=Boolean(r.i1||r.o1||r.i2||r.o2||r.hl||r.dl);
-    totNet+=dayNet;totStd+=dayStd;totLev+=(hLev+dLev);
+    totNet+=dayNet;totStd+=dayStd;totLev+=(hLev+dLev);totNight+=night;
     if(hol&&work>0)totHol+=work;
     if(hasLog)totDiff+=(dayNet-dayStd);
   }
@@ -458,13 +451,14 @@ function calcEmpMonth(empId,y,m){
   const dailyW=Math.round(s.bas/30),basePay=Math.round(dailyW*inf.d);
   const chlPay=Math.round((s.chlCnt||0)*s.chl*inf.d);
   const otRate=Math.round((s.bas/s.div)*s.otC),otPay=Math.round((otMin/60)*otRate);
+  const nightRate=Math.round((s.bas/s.div)*(s.nightC||0.35)),nightPay=Math.round((totNight/60)*nightRate);
   const cmtPay=Math.round(mv.cmt*s.cmt);
-  const gross=basePay+s.bon+s.hou+chlPay+s.mar+s.sen+otPay+mv.oth+cmtPay+mv.prv;
-  const insBase=basePay+s.bon+s.hou+(s.insOt==="yes"?otPay:0);
+  const gross=basePay+s.bon+s.hou+chlPay+s.mar+s.sen+otPay+nightPay+mv.oth+cmtPay+mv.prv;
+  const insBase=basePay+s.bon+s.hou+(s.insOt==="yes"?(otPay+nightPay):0);
   const insDed=Math.round(insBase*(s.ins/100));
   const defRate=Math.round(s.bas/s.div),defDed=Math.round((defMin/60)*defRate);
   const dedTot=insDed+mv.adv+defDed+mv.tax+mv.lon,netPay=gross-dedTot;
-  return{inf,totNet,totStd,diff:totDiff,otMin,defMin,totHol,totLev,dailyW,basePay,chlPay,otRate,otPay,cmtPay,gross,insDed,defDed,dedTot,netPay,mv,s};
+  return{inf,totNet,totStd,totNight,diff:totDiff,otMin,defMin,totHol,totLev,dailyW,basePay,chlPay,otRate,otPay,nightRate,nightPay,cmtPay,gross,insDed,defDed,dedTot,netPay,mv,s};
 }
 function enhanceMobileUX(){
   const todayG=new Date().toISOString().slice(0,10);
@@ -479,21 +473,19 @@ function enhanceMobileUX(){
 function renderAttTable(){
   const y=+$("yrSel").value,m=+$("monSel").value,empId=$("empSel").value;
   const inf=getMInfo(y,m),att=getAtt(empId,y,m),s=getEmpSet(empId);
-  const stdD=t2m(s.stdD),stdT=t2m(s.stdT),tb=$("tBody");
-  tb.innerHTML="";
+  const stdD=t2m(s.stdD),stdT=t2m(s.stdT),tb=$("tBody");tb.innerHTML="";
   for(let d=1;d<=inf.d;d++){
     const sh=`${y}/${String(m).padStart(2,"0")}/${String(d).padStart(2,"0")}`,gr=gDt(inf.g,d-1);
     const wIdx=(inf.s+d-1)%7,isFri=(wIdx===5),isThu=(wIdx===4),r=att[d]||{};
     const isCalHol=(isFri||isOffHol(y,sh)),hol=(r.hol!==undefined)?r.hol:isCalHol;
-    let work=0;
-    if(r.i1&&r.o1&&t2m(r.o1)>t2m(r.i1))work+=(t2m(r.o1)-t2m(r.i1));
-    if(r.i2&&r.o2&&t2m(r.o2)>t2m(r.i2))work+=(t2m(r.o2)-t2m(r.i2));
+    const sh1=calcShiftInfo(r.i1,r.o1),sh2=calcShiftInfo(r.i2,r.o2);
+    const work=sh1.work+sh2.work,night=sh1.night+sh2.night;
     const hLev=t2m(r.hl),dLev=r.dl?(hol?0:(isThu?stdT:stdD)):0;
     const dayNet=work+hLev+dLev,dayStd=hol?0:(isThu?stdT:stdD);
     const hasLog=Boolean(r.i1||r.o1||r.i2||r.o2||r.hl||r.dl),diff=hasLog?(dayNet-dayStd):0;
     const tr=document.createElement("tr");
     if(hol)tr.className="hol";else if(isThu)tr.className="thu";
-    tr.innerHTML=`<td>${d}</td><td style="direction:ltr;font-size:11px">${gr}</td><td style="direction:ltr;font-weight:bold">${sh}</td><td>${at(W,wIdx)}</td><td><input type="checkbox" data-d="${d}" data-f="hol" ${hol?"checked":""} ${isCalHol?"disabled":""}></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="i1" value="${r.i1||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="o1" value="${r.o1||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="i2" value="${r.i2||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="o2" value="${r.o2||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="hl" value="${r.hl||""}"></td><td><input type="checkbox" data-d="${d}" data-f="dl" ${r.dl?"checked":""}></td><td style="direction:ltr;font-weight:bold">${m2t(dayNet)}</td><td style="direction:ltr">${m2t(dayStd)}</td><td style="direction:ltr;font-weight:bold;color:${diff>0?"#15803d":(diff<0?"#b91c1c":"#64748b")}">${m2t(diff,true)}</td>`;
+    tr.innerHTML=`<td>${d}</td><td style="direction:ltr;font-size:11px">${gr}</td><td style="direction:ltr;font-weight:bold">${sh}</td><td>${at(W,wIdx)}</td><td><input type="checkbox" data-d="${d}" data-f="hol" ${hol?"checked":""} ${isCalHol?"disabled":""}></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="i1" value="${r.i1||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="o1" value="${r.o1||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="i2" value="${r.i2||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="o2" value="${r.o2||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="hl" value="${r.hl||""}"></td><td><input type="checkbox" data-d="${d}" data-f="dl" ${r.dl?"checked":""}></td><td style="direction:ltr;font-weight:bold">${m2t(dayNet)}</td><td style="direction:ltr;color:#7c3aed;font-weight:bold">${m2t(night)}</td><td style="direction:ltr">${m2t(dayStd)}</td><td style="direction:ltr;font-weight:bold;color:${diff>0?"#15803d":(diff<0?"#b91c1c":"#64748b")}">${m2t(diff,true)}</td>`;
     tb.appendChild(tr);
   }
   tb.querySelectorAll("input").forEach(inp=>{
@@ -513,12 +505,15 @@ function renderSlip(){
   const fmt=n=>Number(n||0).toLocaleString("fa-IR");
   $("slipTopTitle").textContent=`${getCo()} — فیش حقوقی هوشمند پرسنل`;
   $("slipInfo").textContent=`پرسنل: ${emp.n} | کد پرسنلی: ${emp.c}`;
-  $("spDays").textContent=c.inf.d;$("spOtC").textContent=c.s.otC;$("spNetH").textContent=(c.totNet/60).toFixed(2);
-  $("spOtPayH").textContent=(c.otMin/60).toFixed(2);$("spCmtCnt").textContent=c.mv.cmt;$("spDailyW").textContent=fmt(c.dailyW);
-  $("spOtRate").textContent=fmt(c.otRate);$("spOtRealH").textContent=(c.otMin/60).toFixed(2);$("spHolH").textContent=(c.totHol/60).toFixed(2);
-  $("spLevH").textContent=(c.totLev/60).toFixed(2);$("sBas").textContent=fmt(c.basePay);$("sBon").textContent=fmt(c.s.bon);
-  $("sHou").textContent=fmt(c.s.hou);$("sChl").textContent=fmt(c.chlPay);$("sMar").textContent=fmt(c.s.mar);
-  $("sSen").textContent=fmt(c.s.sen);$("sOt").textContent=fmt(c.otPay);$("sOth").textContent=fmt(c.mv.oth);
+  $("spDays").textContent=c.inf.d;$("spOtC").textContent=`${c.s.otC} / ${c.s.nightC||0.35}`;
+  $("spNetH").textContent=(c.totNet/60).toFixed(2);$("spOtPayH").textContent=(c.otMin/60).toFixed(2);
+  $("spNightH").textContent=(c.totNight/60).toFixed(2);$("spCmtCnt").textContent=c.mv.cmt;
+  $("spDailyW").textContent=fmt(c.dailyW);$("spOtRate").textContent=fmt(c.otRate);
+  $("spNightRate").textContent=fmt(c.nightRate);$("spOtRealH").textContent=(c.otMin/60).toFixed(2);
+  $("spHolH").textContent=(c.totHol/60).toFixed(2);$("spLevH").textContent=(c.totLev/60).toFixed(2);
+  $("sBas").textContent=fmt(c.basePay);$("sBon").textContent=fmt(c.s.bon);$("sHou").textContent=fmt(c.s.hou);
+  $("sChl").textContent=fmt(c.chlPay);$("sMar").textContent=fmt(c.s.mar);$("sSen").textContent=fmt(c.s.sen);
+  $("sOt").textContent=fmt(c.otPay);$("sNight").textContent=fmt(c.nightPay);$("sOth").textContent=fmt(c.mv.oth);
   $("sCmt").textContent=fmt(c.cmtPay);$("sPrv").textContent=fmt(c.mv.prv);$("sGross").textContent=fmt(c.gross);
   $("sIns").textContent=fmt(c.insDed);$("sAdv").textContent=fmt(c.mv.adv);$("sDef").textContent=fmt(c.defDed);
   $("sTax").textContent=fmt(c.mv.tax);$("sLon").textContent=fmt(c.mv.lon);$("sDedTot").textContent=fmt(c.dedTot);
@@ -535,14 +530,14 @@ function renderDashboard(){
   const y=+$("yrSel").value,m=+$("monSel").value,db=$("dBody");db.innerHTML="";
   E.forEach(emp=>{
     const c=calcEmpMonth(emp.id,y,m),tr=document.createElement("tr");
-    tr.innerHTML=`<td style="font-weight:bold">${emp.n}</td><td>${emp.c}</td><td style="direction:ltr">${m2t(c.totNet)}</td><td style="direction:ltr;color:${c.diff>=0?"#15803d":"#b91c1c"}">${m2t(c.diff,true)}</td><td style="direction:ltr;font-weight:bold">${c.netPay.toLocaleString("fa-IR")}</td><td><button class="bs" style="background:#dc2626;padding:4px 10px" onclick="delEmpById('${emp.id}')">حذف</button></td>`;
+    tr.innerHTML=`<td style="font-weight:bold">${emp.n}</td><td>${emp.c}</td><td style="direction:ltr">${m2t(c.totNet)}</td><td style="direction:ltr;color:#7c3aed">${m2t(c.totNight)}</td><td style="direction:ltr;color:${c.diff>=0?"#15803d":"#b91c1c"}">${m2t(c.diff,true)}</td><td style="direction:ltr;font-weight:bold">${c.netPay.toLocaleString("fa-IR")}</td><td><button class="bs" style="background:#dc2626;padding:4px 10px" onclick="delEmpById('${emp.id}')">حذف</button></td>`;
     db.appendChild(tr);
   });
 }
 function renderSettings(){
   const empId=$("empSel").value,s=getEmpSet(empId);
   $("pCoName").value=getCo();$("pStdD").value=s.stdD;$("pStdT").value=s.stdT;$("pDiv").value=s.div;
-  $("pOtC").value=s.otC;$("pBas").value=s.bas;$("pBon").value=s.bon;$("pHou").value=s.hou;
+  $("pOtC").value=s.otC;$("pNightC").value=s.nightC||0.35;$("pBas").value=s.bas;$("pBon").value=s.bon;$("pHou").value=s.hou;
   $("pChlCnt").value=s.chlCnt||0;$("pChl").value=s.chl;$("pMar").value=s.mar;$("pSen").value=s.sen;
   $("pCmt").value=s.cmt;$("pIns").value=s.ins;$("pInsOt").value=s.insOt;
   const y=+$("yrSel").value,mvb=$("mVarBody");mvb.innerHTML="";
@@ -559,14 +554,14 @@ function renderSettings(){
     hb.appendChild(tr);
   });
   hb.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",e=>{const list=getHols(y);list.splice(+e.target.dataset.idx,1);localStorage.setItem("pt_hols_"+y,JSON.stringify(list));renderSettings();calcAll();}));
-}
-function calcAll(){
+}function calcAll(){
   const y=+$("yrSel").value,m=+$("monSel").value,empId=$("empSel").value;
   updateTitles();renderAttTable();
   const c=calcEmpMonth(empId,y,m);
   $("tNet").textContent=m2t(c.totNet);$("dNet").textContent=(c.totNet/60).toFixed(2);
   $("tStd").textContent=m2t(c.totStd);$("dStd").textContent=(c.totStd/60).toFixed(2);
   $("tOt").textContent=m2t(c.otMin);$("dOt").textContent=(c.otMin/60).toFixed(2);
+  $("tNight").textContent=m2t(c.totNight);$("dNight").textContent=(c.totNight/60).toFixed(2);
   $("tDef").textContent=m2t(c.defMin);$("dDef").textContent=(c.defMin/60).toFixed(2);
   renderSlip();renderDashboard();
 }
@@ -668,13 +663,8 @@ window.addEventListener("DOMContentLoaded",()=>{
     }
   });
 });
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
 </script>
 </body>
 </html>
+
