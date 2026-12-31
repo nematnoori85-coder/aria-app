@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aria-acc-v5';
+const CACHE_NAME = 'aria-acc-v6';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', e => {
