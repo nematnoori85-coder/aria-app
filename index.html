@@ -700,9 +700,8 @@ window.addEventListener("DOMContentLoaded",()=>{
       Object.keys(localStorage).forEach(k=>{if(k.startsWith("pt_"))localStorage.removeItem(k);});location.reload();
     }
   });
-     (function(){const $i=id=>document.getElementById(id),d=atob,k=["licScreen","reqCodeBox","actKeyInput","licErr","pt_dev_id","pt_lic_key","activateBtn","none","block"];const sc=$i(k[0]),rb=$i(k[1]),ai=$i(k[2]),le=$i(k[3]);if(!sc)return;let id=localStorage.getItem(k[4]);if(!id||!/^\d{6}$/.test(id)){id=String(Math.floor(0x186a0+Math.random()*0xdbba0));localStorage.setItem(k[4],id);}rb.textContent=id;const gk=v=>String(((v*(0x40|0x09))+((0x2251<<0x04)|0x04))%0xdbba0+0x186a0);const ex=gk(Number(id));if(localStorage.getItem(k[5])===ex){sc.style.display=k[7];return;}$i(k[6]).addEventListener("click",()=>{const en=toEn(ai.value.trim());if(en===ex){localStorage.setItem(k[5],en);sc.style.display=k[7];alert("🎉 نرم‌افزار حسابداری آریا با موفقیت روی این دستگاه فعال شد!");}else{le.style.display=k[8];ai.select();}});})();
-
-});
+   });
+(function(){const $i=id=>document.getElementById(id),tEn=s=>String(s||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)),k=["licScreen","reqCodeBox","actKeyInput","licErr","pt_dev_id","pt_lic_key","activateBtn","none","block"];const sc=$i(k[0]),rb=$i(k[1]),ai=$i(k[2]),le=$i(k[3]);if(!sc)return;let id=localStorage.getItem(k[4]);if(!id||!/^\d{6}$/.test(id)){id=String(Math.floor(0x186a0+Math.random()*0xdbba0));localStorage.setItem(k[4],id);}rb.textContent=id;const gk=v=>String(((v*(0x40|0x09))+((0x2251<<0x04)|0x04))%0xdbba0+0x186a0);const ex=gk(Number(id));if(localStorage.getItem(k[5])===ex){sc.style.display=k[7];return;}$i(k[6]).addEventListener("click",()=>{const en=tEn(ai.value.trim());if(en===ex){localStorage.setItem(k[5],en);sc.style.display=k[7];alert("🎉 نرم‌افزار حسابداری آریا با موفقیت روی این دستگاه فعال شد!");}else{le.style.display=k[8];ai.select();}});})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
 </script>
 </body>
