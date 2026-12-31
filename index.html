@@ -102,12 +102,13 @@ body.dark .modal-bd{color:#e2e8f0}
     <input type="password" id="pinInput" inputmode="numeric" placeholder="رمز ورود (پیش‌فرض: 1234)" style="width:100%;padding:10px;text-align:center;font-size:16px;letter-spacing:4px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;margin-bottom:10px">
     <div id="pinErr" style="color:#f87171;font-size:12px;margin-bottom:10px;display:none">⚠️ رمز عبور اشتباه است!</div>
     <button id="unlockBtn" style="width:100%;padding:10px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer">ورود به سامانه</button>
+    <button id="forgotPinBtn" style="width:100%;padding:7px;background:transparent;color:#93c5fd;border:none;font-size:12px;cursor:pointer;margin-top:8px;text-decoration:underline">فراموشی / بازیابی رمز عبور</button>
   </div>
 </div>
 <div class="hd">
   <div class="hd-top">
     <h1 id="mainTitle">حسابداری آریا — سامانه جامع تردد و حقوق ۱۴۰۵</h1>
-    <button class="co-btn" id="editCoBtn" title="کلیک برای تغییر نام شرکت">🏢 شرکت پویا تکس ✎</button>
+        <button class="co-btn" id="editCoBtn" title="کلیک برای تغییر نام شرکت">🏢 شرکت پویا تکس ✎</button>
     <button class="abt-btn" id="aboutBtn">ℹ️ درباره</button>
     <button class="dk-btn" id="darkBtn">🌙 حالت شب</button>
     <button class="dk-btn" id="lockNowBtn" title="قفل کردن برنامه">🔒 قفل</button>
@@ -578,6 +579,20 @@ window.addEventListener("DOMContentLoaded",()=>{
     else{pinErr.style.display="block";pinInp.select();}
   }
   $("unlockBtn").addEventListener("click",checkPin);
+  if ($("forgotPinBtn")) {
+    $("forgotPinBtn").addEventListener("click", () => {
+      const ans = prompt("برای بازیابی رمز عبور، نام شرکت ثبت‌شده در برنامه (پیش‌فرض: شرکت پویا تکس) یا کد بازیابی 1405 را وارد کنید:");
+      if (!ans) return;
+      const cleanAns = toEn(ans.trim());
+      if (cleanAns === getCo().trim() || cleanAns === "1405") {
+        localStorage.setItem("pt_app_pin", "1234");
+        pinErr.style.display = "none";
+        alert("✅ رمز عبور با موفقیت به حالت پیش‌فرض (1234) بازنشانی شد.");
+      } else {
+        alert("❌ عبارت وارد شده صحیح نیست!");
+      }
+    });
+  }
   pinInp.addEventListener("keydown",e=>{if(e.key==="Enter")checkPin();});
   $("lockNowBtn").addEventListener("click",()=>{lockSc.style.display="flex";pinInp.value="";pinErr.style.display="none";setTimeout(()=>pinInp.focus(),100);});
   $("chgPassBtn").addEventListener("click",()=>{
