@@ -199,7 +199,10 @@ body.dark .modal-bd{color:#e2e8f0}
         <tr><td class="lbl">نرخ هر ساعت فوق‌العاده شب‌کاری (تومان)</td><td class="val" id="spNightRate">0</td></tr>
         <tr><td class="lbl">ساعت اضافه‌کاری واقعی</td><td class="val" id="spOtRealH">0.00</td></tr>
         <tr><td class="lbl">ساعت جمعه‌کاری و تعطیل‌کاری</td><td class="val" id="spHolH">0.00</td></tr>
-        <tr><td class="lbl">مجموع مرخصی (ساعتی + روزانه)</td><td class="val" id="spLevH">0.00</td></tr>
+              <tr><td class="lbl">مرخصی ساعتی این ماه</td><td class="val" id="spLevH">0.00</td></tr>
+      <tr><td class="lbl">مرخصی روزانه این ماه (روز)</td><td class="val" id="spLevD">0</td></tr>
+      <tr><td class="lbl">مانده مرخصی سالانه (روز)</td><td class="val" id="spLevRem" style="color:#15803d;font-weight:bold">26.0</td></tr>
+
       </table>
     </div>
     <div class="slip-sec">۲. جدول محاسبه مزایا و کسورات قانونی (تومان)</div>
@@ -276,6 +279,8 @@ body.dark .modal-bd{color:#e2e8f0}
       <div class="form-group"><label>پایه سنوات ماهانه (تومان)</label><input type="number" id="pSen" value="500000"></div>
       <div class="form-group"><label>نرخ واحد هزینه ایاب و ذهاب (تومان)</label><input type="number" id="pCmt" value="0"></div>
       <div class="form-group"><label>نرخ بیمه سهم کارمند (درصد)</label><input type="number" step="0.1" id="pIns" value="7.0"></div>
+        <div class="form-group"><label>سهمیه مرخصی سالانه (روز)</label><input type="number" id="pLevQuota" value="26" step="0.5"></div>
+
       <div class="form-group"><label>شمول بیمه روی اضافه‌کاری و شب‌کاری</label><select id="pInsOt"><option value="no" selected>خیر</option><option value="yes">بلی</option></select></div>
     </div>
   </div>
@@ -340,7 +345,7 @@ const Y_INFO={
 const MIN_WAGE_1405={
   stdD:"08:00",stdT:"04:00",div:220,otC:1.4,nightC:0.35,
   bas:16625550,bon:2200000,hou:3000000,chlCnt:0,chl:55418.5,mar:0,sen:500000,
-  cmt:0,ins:7.0,insOt:"no"
+  cmt:0,ins:7.0,insOt:"no",levQ:26
 };
 const DEF_HOL_TPL=[
   {md:"01/01",t:"جشن نوروز و آغاز سال"},{md:"01/02",t:"عید نوروز"},{md:"01/03",t:"عید نوروز"},{md:"01/04",t:"عید نوروز"},
@@ -420,7 +425,10 @@ function saveSetFromUI(){
     bas:+$("pBas").value||0,bon:+$("pBon").value||0,hou:+$("pHou").value||0,
     chlCnt:+$("pChlCnt").value||0,chl:+$("pChl").value||0,
     mar:+$("pMar").value||0,sen:+$("pSen").value||0,cmt:+$("pCmt").value||0,
-    ins:+$("pIns").value||7,insOt:$("pInsOt").value||"no"
+         ins:+$("pIns").value||7,insOt:$("pInsOt").value||"no",
+    levQ:$("pLevQuota")?(+$("pLevQuota").value||26):26
+
+
   });
   updateTitles();calcAll();
 }
@@ -457,7 +465,7 @@ function updateTitles(){
 function calcEmpMonth(empId,y,m){
   const inf=getMInfo(y,m),att=getAtt(empId,y,m),s=getEmpSet(empId),mv=getEmpMV(empId,y,m);
   const stdD=t2m(s.stdD),stdT=t2m(s.stdT);
-  let totNet=0,totStd=0,totHol=0,totLev=0,totDiff=0,totNight=0;
+    let totNet=0,totStd=0,totHol=0,totLev=0,totDayLev=0,totDiff=0,totNight=0;
   for(let d=1;d<=inf.d;d++){
     const sh=`${y}/${String(m).padStart(2,"0")}/${String(d).padStart(2,"0")}`;
     const wIdx=(inf.s+d-1)%7,isFri=(wIdx===5),isThu=(wIdx===4),r=att[d]||{};
@@ -465,13 +473,17 @@ function calcEmpMonth(empId,y,m){
     const sh1=calcShiftInfo(r.i1,r.o1),sh2=calcShiftInfo(r.i2,r.o2);
     const work=sh1.work+sh2.work,night=sh1.night+sh2.night;
     const hLev=t2m(r.hl),dLev=r.dl?(hol?0:(isThu?stdT:stdD)):0;
-    const dayNet=work+hLev+dLev,dayStd=hol?0:(isThu?stdT:stdD);
+        const dayNet=work+hLev+dLev,dayStd=hol?0:(isThu?stdT:stdD);
+    const w1=(r.i1&&r.o1&&t2m(r.o1)>t2m(r.i1))?(t2m(r.o1)-t2m(r.i1)):0;
+    const autoHl=(!hol&&!r.dl&&w1>0&&w1<dayStd&&r.i2&&r.o2&&t2m(r.o2)>t2m(r.i2)&&t2m(r.i2)>t2m(r.o1))?m2t(t2m(r.i2)-t2m(r.o1)):(r.hl||"");
     const hasLog=Boolean(r.i1||r.o1||r.i2||r.o2||r.hl||r.dl);
-    totNet+=dayNet;totStd+=dayStd;totLev+=(hLev+dLev);totNight+=night;
+    totNet+=dayNet;totStd+=dayStd;totLev+=hLev;totNight+=night;
+    if(r.dl) totDayLev++;
     if(hol&&work>0)totHol+=work;
     if(hasLog)totDiff+=(dayNet-dayStd);
   }
-  const otMin=totDiff>0?totDiff:0,defMin=totDiff<0?Math.abs(totDiff):0;
+  const rawOt=totDiff>0?totDiff:0;
+  const otMin=Math.max(0,rawOt-totLev),defMin=totDiff<0?Math.abs(totDiff):0;
   const dailyW=Math.round(s.bas/30),basePay=Math.round(dailyW*inf.d);
   const chlPay=Math.round((s.chlCnt||0)*s.chl*inf.d);
   const otRate=Math.round((s.bas/s.div)*s.otC),otPay=Math.round((otMin/60)*otRate);
@@ -482,7 +494,8 @@ function calcEmpMonth(empId,y,m){
   const insDed=Math.round(insBase*(s.ins/100));
   const defRate=Math.round(s.bas/s.div),defDed=Math.round((defMin/60)*defRate);
   const dedTot=insDed+mv.adv+defDed+mv.tax+mv.lon,netPay=gross-dedTot;
-  return{inf,totNet,totStd,totNight,diff:totDiff,otMin,defMin,totHol,totLev,dailyW,basePay,chlPay,otRate,otPay,nightRate,nightPay,cmtPay,gross,insDed,defDed,dedTot,netPay,mv,s};
+    return{inf,totNet,totStd,totNight,diff:totDiff,otMin,defMin,totHol,totLev,totDayLev,dailyW,basePay,chlPay,otRate,otPay,nightRate,nightPay,cmtPay,gross,insDed,defDed,dedTot,netPay,mv,s};
+
 }
 function enhanceMobileUX(){
   const todayG=new Date().toISOString().slice(0,10);
@@ -512,18 +525,43 @@ function renderAttTable(){
     tr.innerHTML=`<td>${d}</td><td style="direction:ltr;font-size:11px">${gr}</td><td style="direction:ltr;font-weight:bold">${sh}</td><td>${at(W,wIdx)}</td><td><input type="checkbox" data-d="${d}" data-f="hol" ${hol?"checked":""} ${isCalHol?"disabled":""}></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="i1" value="${r.i1||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="o1" value="${r.o1||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="i2" value="${r.i2||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="o2" value="${r.o2||""}"></td><td><input class="ti" inputmode="numeric" data-d="${d}" data-f="hl" value="${r.hl||""}"></td><td><input type="checkbox" data-d="${d}" data-f="dl" ${r.dl?"checked":""}></td><td style="direction:ltr;font-weight:bold">${m2t(dayNet)}</td><td style="direction:ltr;color:#7c3aed;font-weight:bold">${m2t(night)}</td><td style="direction:ltr">${m2t(dayStd)}</td><td style="direction:ltr;font-weight:bold;color:${diff>0?"#15803d":(diff<0?"#b91c1c":"#64748b")}">${m2t(diff,true)}</td>`;
     tb.appendChild(tr);
   }
-  tb.querySelectorAll("input").forEach(inp=>{
+     tb.querySelectorAll("input").forEach(inp=>{
     inp.addEventListener("change",e=>{
-      const d=e.target.dataset.d,f=e.target.dataset.f,curAtt=getAtt(empId,y,m);
+      const d=e.target.dataset.d,f=e.target.dataset.f;
+      const curAtt=getAtt(empId,y,m);
       if(!curAtt[d])curAtt[d]={};
       if(e.target.type==="checkbox")curAtt[d][f]=e.target.checked;
       else{fmtT(e.target);curAtt[d][f]=e.target.value;}
-      saveAtt(empId,y,m,curAtt);calcAll();
+
+      if(["i1","o1","i2","o2","hol","dl"].includes(f)){
+        const r=curAtt[d];
+        const sh=`${y}/${String(m).padStart(2,"0")}/${String(d).padStart(2,"0")}`;
+        const wIdx=(inf.s+Number(d)-1)%7;
+        const isFri=(wIdx===5),isThu=(wIdx===4);
+        const isCalHol=(isFri||isOffHol(y,sh));
+        const hol=(r.hol!==undefined)?r.hol:isCalHol;
+        const dayStd=hol?0:(isThu?stdT:stdD);
+
+        const w1=(r.i1&&r.o1&&t2m(r.o1)>t2m(r.i1))?(t2m(r.o1)-t2m(r.i1)):0;
+        const w2=(r.i2&&r.o2&&t2m(r.o2)>t2m(r.i2))?(t2m(r.o2)-t2m(r.i2)):0;
+        const work=w1+w2;
+        const hasTime=Boolean(r.i1||r.o1||r.i2||r.o2);
+
+        if(!hol && !r.dl && hasTime && work < dayStd){
+          r.hl = m2t(dayStd - work);
+        } else {
+          r.hl = "";
+        }
+      }
+
+      saveAtt(empId,y,m,curAtt);
+      calcAll();
     });
   });
-  enhanceMobileUX();
+
 }
 function renderSlip(){
+
   const y=+$("slipYrSel").value,m=+$("slipMonSel").value,empId=$("empSel").value;
   const emp=E.find(x=>String(x.id)===String(empId))||E[0],c=calcEmpMonth(empId,y,m);
   const fmt=n=>Number(n||0).toLocaleString("fa-IR");
@@ -535,6 +573,19 @@ function renderSlip(){
   $("spDailyW").textContent=fmt(c.dailyW);$("spOtRate").textContent=fmt(c.otRate);
   $("spNightRate").textContent=fmt(c.nightRate);$("spOtRealH").textContent=(c.otMin/60).toFixed(2);
   $("spHolH").textContent=(c.totHol/60).toFixed(2);$("spLevH").textContent=(c.totLev/60).toFixed(2);
+  if($("spLevD")) $("spLevD").textContent = c.totDayLev || 0;
+  if($("spLevRem")) {
+    let usedMinYear = 0;
+    for(let mm=1; mm<=12; mm++) {
+      const mc = calcEmpMonth(empId, y, mm);
+      usedMinYear += (mc.totLev || 0) + ((mc.totDayLev || 0) * t2m(c.s.stdD || "08:00"));
+    }
+    const dayM = t2m(c.s.stdD || "08:00") || 480;
+    const remDays = (c.s.levQ ?? 26) - (usedMinYear / dayM);
+    $("spLevRem").textContent = remDays.toFixed(1) + " روز";
+    $("spLevRem").style.color = remDays < 0 ? "#dc2626" : "#15803d";
+  }
+
   $("sBas").textContent=fmt(c.basePay);$("sBon").textContent=fmt(c.s.bon);$("sHou").textContent=fmt(c.s.hou);
   $("sChl").textContent=fmt(c.chlPay);$("sMar").textContent=fmt(c.s.mar);$("sSen").textContent=fmt(c.s.sen);
   $("sOt").textContent=fmt(c.otPay);$("sNight").textContent=fmt(c.nightPay);$("sOth").textContent=fmt(c.mv.oth);
